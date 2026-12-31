@@ -1,0 +1,19 @@
+{
+  "name": "Souza IPTV",
+  "short_name": "SouzaIPTV",
+  "description": "Player IPTV para PC e Android com suporte a listas públicas do iptv-org",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0e1a",
+  "theme_color": "#0284c7",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["entertainment", "video"]
+}

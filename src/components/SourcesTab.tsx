@@ -7,9 +7,10 @@ import {
   Search,
   Sparkles,
   FolderOpen,
+  Server,
 } from 'lucide-react';
 import type { CustomSource, PlaylistPreset } from '../types';
-import { ALL_PRESETS } from '../lib/playlists';
+import { ALL_PRESETS, buildXtreamCodesUrl } from '../lib/playlists';
 
 interface SourcesTabProps {
   selectedSourceId: string;
@@ -33,10 +34,19 @@ export const SourcesTab: React.FC<SourcesTabProps> = ({
   onLoadLocalM3u,
 }) => {
   const [query, setQuery] = useState('');
-  const [nameInput, setNameInput] = useState('');
-  const [urlInput, setUrlInput] = useState('');
+  const [mode, setMode] = useState<'url' | 'xtream'>('url');
   const [showAddForm, setShowAddForm] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  // URL inputs
+  const [nameInput, setNameInput] = useState('');
+  const [urlInput, setUrlInput] = useState('');
+
+  // Xtream inputs
+  const [xtreamName, setXtreamName] = useState('');
+  const [xtreamServer, setXtreamServer] = useState('');
+  const [xtreamUser, setXtreamUser] = useState('');
+  const [xtreamPass, setXtreamPass] = useState('');
 
   const filteredPresets = ALL_PRESETS.filter((p) => {
     if (!query.trim()) return true;
@@ -47,59 +57,81 @@ export const SourcesTab: React.FC<SourcesTabProps> = ({
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
-    const name = nameInput.trim();
-    const url = urlInput.trim();
-    if (!name) {
-      setFormError('Informe um nome para a lista.');
-      return;
-    }
-    if (!url || (!url.startsWith('http://') && !url.startsWith('https://'))) {
-      setFormError('Informe uma URL iniciando com http:// ou https://');
-      return;
-    }
 
-    onAddCustomSource({
-      id: `custom-${Date.now()}`,
-      name,
-      url,
-      addedAt: Date.now(),
-    });
-    setNameInput('');
-    setUrlInput('');
-    setShowAddForm(false);
+    if (mode === 'url') {
+      const name = nameInput.trim();
+      const url = urlInput.trim();
+      if (!name) {
+        setFormError('Informe um nome para a lista.');
+        return;
+      }
+      if (!url || (!url.startsWith('http://') && !url.startsWith('https://'))) {
+        setFormError('Informe uma URL iniciando com http:// ou https://');
+        return;
+      }
+
+      onAddCustomSource({
+        id: `custom-${Date.now()}`,
+        name,
+        url,
+        addedAt: Date.now(),
+      });
+      setNameInput('');
+      setUrlInput('');
+      setShowAddForm(false);
+    } else {
+      if (!xtreamServer.trim() || !xtreamUser.trim() || !xtreamPass.trim()) {
+        setFormError('Preencha servidor, usuário e senha do Xtream Codes.');
+        return;
+      }
+      const url = buildXtreamCodesUrl(xtreamServer, xtreamUser, xtreamPass);
+      const name = xtreamName.trim() || `Xtream: ${xtreamUser.trim()}`;
+
+      onAddCustomSource({
+        id: `xtream-${Date.now()}`,
+        name,
+        url,
+        addedAt: Date.now(),
+      });
+      setXtreamServer('');
+      setXtreamUser('');
+      setXtreamPass('');
+      setXtreamName('');
+      setShowAddForm(false);
+    }
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto py-2">
+    <div className="space-y-6 max-w-5xl mx-auto py-2 animate-fade-in">
       {/* Top Banner & Quick Actions */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-sky-900/40 via-indigo-900/20 to-slate-900 border border-sky-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-rose-950/40 via-purple-950/20 to-[#0a0d14] border border-rose-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-400 border border-sky-500/30">
-              Catálogo Aberto
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">
+              Canais, Filmes & Séries
             </span>
-            <span className="text-xs text-slate-400">iptv-org / playlists personalizadas</span>
+            <span className="text-xs text-slate-400">iptv-org / FAST TV / Xtream Codes / M3U</span>
           </div>
           <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-            Gerenciador de Playlists e Fontes
+            Gerenciador de Playlists & Provedores
           </h2>
           <p className="text-xs text-slate-300 max-w-xl mt-1 leading-relaxed">
-            Selecione uma lista pré-configurada por país ou categoria, adicione links M3U da web ou carregue arquivos .M3U do seu dispositivo.
+            Descubra canais abertos de filmes e séries da Pluto TV e iptv-org, adicione links M3U ou faça login via servidor Xtream Codes.
           </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => setShowAddForm((v) => !v)}
-            className="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold shadow-lg shadow-sky-500/20 transition cursor-pointer flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-lg shadow-rose-500/20 transition cursor-pointer flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
-            Adicionar URL
+            Adicionar Lista
           </button>
 
-          <label className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition cursor-pointer flex items-center gap-1.5">
-            <FolderOpen className="w-4 h-4 text-sky-400" />
-            <span>Abrir arquivo</span>
+          <label className="px-3.5 py-2 rounded-xl bg-[#121826] hover:bg-slate-800 text-slate-200 border border-[#1f293d] text-xs font-semibold transition cursor-pointer flex items-center gap-1.5">
+            <FolderOpen className="w-4 h-4 text-rose-400" />
+            <span>Abrir .M3U</span>
             <input
               type="file"
               accept=".m3u,.m3u8,text/plain"
@@ -113,17 +145,35 @@ export const SourcesTab: React.FC<SourcesTabProps> = ({
         </div>
       </div>
 
-      {/* Formulário de Adicionar URL M3U */}
+      {/* Formulário de Adicionar URL ou Xtream Codes */}
       {showAddForm && (
         <form
           onSubmit={handleAdd}
-          className="p-4 sm:p-5 rounded-2xl bg-slate-900/90 border border-sky-500/40 shadow-xl space-y-3"
+          className="p-4 sm:p-5 rounded-2xl bg-[#0a0d14] border border-rose-500/40 shadow-xl space-y-4"
         >
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Plus className="w-4 h-4 text-sky-400" />
-              Adicionar Nova Playlist M3U
-            </h3>
+          <div className="flex items-center justify-between border-b border-[#1a2233] pb-3">
+            <div className="flex items-center gap-2 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => setMode('url')}
+                className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                  mode === 'url' ? 'bg-rose-500 text-white' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                URL M3U / M3U8
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('xtream')}
+                className={`px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${
+                  mode === 'xtream' ? 'bg-rose-500 text-white' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <Server className="w-3.5 h-3.5" />
+                Xtream Codes (VOD)
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
@@ -135,40 +185,77 @@ export const SourcesTab: React.FC<SourcesTabProps> = ({
 
           {formError && <p className="text-xs text-rose-400">{formError}</p>}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Nome da Lista</label>
-              <input
-                type="text"
-                value={nameInput}
-                onChange={(e) => setNameInput(e.target.value)}
-                placeholder="Ex: Minha Lista IPTV"
-                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-500 text-xs text-white outline-none"
-              />
+          {mode === 'url' ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">Nome da Lista</label>
+                <input
+                  type="text"
+                  value={nameInput}
+                  onChange={(e) => setNameInput(e.target.value)}
+                  placeholder="Ex: Minha Lista de Filmes"
+                  className="w-full px-3 py-2 rounded-xl bg-[#121826] border border-[#1f293d] focus:border-rose-500 text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">URL M3U / M3U8</label>
+                <input
+                  type="url"
+                  value={urlInput}
+                  onChange={(e) => setUrlInput(e.target.value)}
+                  placeholder="https://exemplo.com/canais.m3u"
+                  className="w-full px-3 py-2 rounded-xl bg-[#121826] border border-[#1f293d] focus:border-rose-500 text-xs text-white outline-none font-mono"
+                />
+              </div>
             </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">URL M3U / M3U8</label>
-              <input
-                type="url"
-                value={urlInput}
-                onChange={(e) => setUrlInput(e.target.value)}
-                placeholder="https://exemplo.com/canais.m3u"
-                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-500 text-xs text-white outline-none font-mono"
-              />
+          ) : (
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">Servidor (Host + Porta)</label>
+                <input
+                  type="text"
+                  value={xtreamServer}
+                  onChange={(e) => setXtreamServer(e.target.value)}
+                  placeholder="http://iptv.exemplo.com:8080"
+                  className="w-full px-3 py-2 rounded-xl bg-[#121826] border border-[#1f293d] focus:border-rose-500 text-xs text-white outline-none font-mono"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1">Usuário</label>
+                  <input
+                    type="text"
+                    value={xtreamUser}
+                    onChange={(e) => setXtreamUser(e.target.value)}
+                    placeholder="Usuário da lista"
+                    className="w-full px-3 py-2 rounded-xl bg-[#121826] border border-[#1f293d] focus:border-rose-500 text-xs text-white outline-none font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1">Senha</label>
+                  <input
+                    type="password"
+                    value={xtreamPass}
+                    onChange={(e) => setXtreamPass(e.target.value)}
+                    placeholder="Senha da lista"
+                    className="w-full px-3 py-2 rounded-xl bg-[#121826] border border-[#1f293d] focus:border-rose-500 text-xs text-white outline-none font-mono"
+                  />
+                </div>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="flex justify-end gap-2 pt-1">
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
-              className="px-3.5 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300 hover:bg-slate-700 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg bg-[#121826] text-xs text-slate-300 hover:bg-slate-800 cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold cursor-pointer shadow"
+              className="px-4 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold cursor-pointer shadow"
             >
               Salvar e Carregar
             </button>
@@ -176,11 +263,11 @@ export const SourcesTab: React.FC<SourcesTabProps> = ({
         </form>
       )}
 
-      {/* Minhas Playlists Personalizadas */}
+      {/* Minhas Playlists Personalizadas Salvas */}
       {customSources.length > 0 && (
         <div className="space-y-3">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-sky-400" />
+            <Sparkles className="w-3.5 h-3.5 text-rose-500" />
             Minhas Playlists Salvas ({customSources.length})
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
@@ -190,26 +277,26 @@ export const SourcesTab: React.FC<SourcesTabProps> = ({
                 <div
                   key={cs.id}
                   onClick={() => onSelectCustomSource(cs)}
-                  className={`p-4 rounded-xl border transition cursor-pointer flex flex-col justify-between gap-3 text-left ${
+                  className={`p-4 rounded-2xl border transition cursor-pointer flex flex-col justify-between gap-3 text-left ${
                     isSelected
-                      ? 'bg-sky-500/15 border-sky-500/60 shadow-lg shadow-sky-500/10'
-                      : 'bg-slate-900/60 hover:bg-slate-800/80 border-slate-800'
+                      ? 'bg-rose-500/15 border-rose-500/60 shadow-lg shadow-rose-500/10'
+                      : 'bg-[#0a0d14] hover:bg-[#121826] border-[#1a2233]'
                   }`}
                 >
                   <div className="min-w-0">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="text-xs font-bold text-white truncate">{cs.name}</span>
                       {isSelected && (
-                        <span className="text-[10px] px-1.5 py-0.2 rounded font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                        <span className="text-[10px] px-1.5 py-0.2 rounded font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30">
                           Ativa
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-400 truncate font-mono">{cs.url}</p>
+                    <p className="text-[11px] text-slate-500 truncate font-mono">{cs.url}</p>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-800/60 text-xs text-slate-400">
-                    <span>Adicionada manualmente</span>
+                  <div className="flex items-center justify-between pt-2 border-t border-[#1a2233] text-xs text-slate-400">
+                    <span className="text-[11px]">Personalizada</span>
                     <button
                       type="button"
                       onClick={(e) => {
@@ -229,12 +316,12 @@ export const SourcesTab: React.FC<SourcesTabProps> = ({
         </div>
       )}
 
-      {/* Catálogo de Listas Pré-configuradas iptv-org */}
+      {/* Catálogo de Playlists Públicas (Filmes, Séries, Países, etc.) */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <Globe className="w-3.5 h-3.5 text-sky-400" />
-            Catálogo Oficial iptv-org
+            <Globe className="w-3.5 h-3.5 text-rose-500" />
+            Catálogo Integrado (iptv-org, Pluto TV, Filmes & Séries)
           </h3>
 
           <div className="relative w-full sm:w-64">
@@ -243,8 +330,8 @@ export const SourcesTab: React.FC<SourcesTabProps> = ({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filtrar fontes e países..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 focus:border-sky-500 text-xs text-white outline-none"
+              placeholder="Filtrar por nome, categoria ou país..."
+              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#121826] border border-[#1f293d] focus:border-rose-500 text-xs text-white outline-none"
             />
           </div>
         </div>
@@ -256,10 +343,10 @@ export const SourcesTab: React.FC<SourcesTabProps> = ({
               <button
                 key={preset.id}
                 onClick={() => onSelectPreset(preset)}
-                className={`p-4 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between gap-2.5 ${
+                className={`p-4 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between gap-2.5 ${
                   isSelected
-                    ? 'bg-sky-500/15 border-sky-500/60 shadow-lg shadow-sky-500/10'
-                    : 'bg-slate-900/60 hover:bg-slate-800/80 border-slate-800'
+                    ? 'bg-rose-500/15 border-rose-500/60 shadow-lg shadow-rose-500/10'
+                    : 'bg-[#0a0d14] hover:bg-[#121826] border-[#1a2233]'
                 }`}
               >
                 <div>
@@ -269,7 +356,7 @@ export const SourcesTab: React.FC<SourcesTabProps> = ({
                       <span className="text-xs font-bold text-white">{preset.name}</span>
                     </div>
                     {preset.badge && (
-                      <span className="text-[10px] px-1.5 py-0.2 rounded font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                      <span className="text-[10px] px-1.5 py-0.2 rounded font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30">
                         {preset.badge}
                       </span>
                     )}
@@ -279,12 +366,12 @@ export const SourcesTab: React.FC<SourcesTabProps> = ({
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-slate-800/60 text-xs">
+                <div className="flex items-center justify-between pt-2 border-t border-[#1a2233] text-xs">
                   <span className="text-[10px] font-mono text-slate-500 truncate max-w-[180px]">
-                    {preset.url.replace('https://iptv-org.github.io/iptv/', '')}
+                    {preset.url.replace('https://iptv-org.github.io/iptv/', '').replace('https://raw.githubusercontent.com/', 'github/')}
                   </span>
                   {isSelected ? (
-                    <span className="text-sky-400 font-bold text-xs flex items-center gap-1">
+                    <span className="text-rose-400 font-bold text-xs flex items-center gap-1">
                       <Check className="w-3.5 h-3.5" /> Ativa
                     </span>
                   ) : (

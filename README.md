@@ -107,17 +107,26 @@ No Android Studio:
 
 ---
 
-## 📺 Estrutura das Listas do iptv-org
+## 📺 Estrutura de Listas de Filmes, Séries & TV
 
-O app consome as listas oficiais disponibilizadas pelo projeto [iptv-org/iptv](https://github.com/iptv-org/iptv):
-- **Brasil**: `https://iptv-org.github.io/iptv/countries/br.m3u`
-- **Portugal**: `https://iptv-org.github.io/iptv/countries/pt.m3u`
-- **Mundo**: `https://iptv-org.github.io/iptv/index.m3u`
-- **Notícias**: `https://iptv-org.github.io/iptv/categories/news.m3u`
-- **Esportes**: `https://iptv-org.github.io/iptv/categories/sports.m3u`
-- **Filmes**: `https://iptv-org.github.io/iptv/categories/movies.m3u`
+O Souza IPTV suporta múltiplas fontes e formatos:
 
-Você também pode adicionar qualquer playlist IPTV personalizada via URL ou carregando um arquivo `.m3u` salvo no dispositivo pela aba **Playlists / Fontes**.
+1. **Filmes & Séries Públicos (iptv-org / FAST TV)**:
+   - **Filmes & Cinema 24h**: `https://iptv-org.github.io/iptv/categories/movies.m3u` (Mais de 700 canais contínuos de filmes).
+   - **Séries & Maratona**: `https://iptv-org.github.io/iptv/categories/series.m3u` (Mais de 450 canais de maratona de séries).
+   - **Pluto TV Brasil**: Canais gratuitos de filmes da Pluto TV (Cine Sucessos, Ação, Comédia, Terror, Anime).
+   - **Samsung TV Plus Brasil**: Canais FAST da Samsung dedicados a entretenimento e cinema.
+   - **Nexonic Open Cinema**: Filmes em domínio público, faroestes, clássicos sci-fi e noir.
+
+2. **Xtream Codes API (VOD / Filmes & Séries sob Demanda)**:
+   - Se você possui um serviço ou provedor de IPTV, basta inserir:
+     - **Servidor** (ex: `http://servidor.xyz:8080`)
+     - **Usuário**
+     - **Senha**
+   - O Souza IPTV gera automaticamente o endpoint compatível M3U Plus com todas as categorias de filmes, séries e TV ao vivo.
+
+3. **Arquivos Locais e Links Personalizados**:
+   - Faça upload de arquivos `.m3u` ou cole qualquer link direto da web na aba **Playlists / Fontes**.
 
 ---
 

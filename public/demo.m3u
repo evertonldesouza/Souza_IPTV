@@ -1,0 +1,30 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="BigBuckBunny.test" tvg-name="Big Buck Bunny" tvg-logo="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg" group-title="Filmes",Big Buck Bunny (1080p HLS)
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
+
+#EXTINF:-1 tvg-id="Sintel.test" tvg-name="Sintel" tvg-logo="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/Sintel.jpg" group-title="Filmes",Sintel (720p HLS)
+https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8
+
+#EXTINF:-1 tvg-id="TearsOfSteel.test" tvg-name="Tears of Steel" tvg-logo="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/TearsOfSteel.jpg" group-title="Ficção",Tears of Steel (Sci-Fi HLS)
+https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8
+
+#EXTINF:-1 tvg-id="ElephantsDream.test" tvg-name="Elephants Dream" tvg-logo="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ElephantsDream.jpg" group-title="Animação",Elephants Dream (4K/HD)
+https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4
+
+#EXTINF:-1 tvg-id="Euronews.en" tvg-name="Euronews English" tvg-logo="https://i.imgur.com/kI3sT6d.png" tvg-country="FR" tvg-language="eng" group-title="Notícias",Euronews English (HD)
+https://euronews-euronews-world-1-au.samsung.wurl.tv/playlist.m3u8
+
+#EXTINF:-1 tvg-id="DW.en" tvg-name="DW English" tvg-logo="https://i.imgur.com/6E2h1lW.png" tvg-country="DE" tvg-language="eng" group-title="Notícias",Deutsche Welle English (HD)
+https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8
+
+#EXTINF:-1 tvg-id="RedBullTV.at" tvg-name="Red Bull TV" tvg-logo="https://i.imgur.com/HnoNis2.png" tvg-country="AT" group-title="Esportes",Red Bull TV (Ao Vivo)
+https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8
+
+#EXTINF:-1 tvg-id="NASA.us" tvg-name="NASA TV Public" tvg-logo="https://i.imgur.com/71jC9iR.png" tvg-country="US" group-title="Ciência",NASA TV Public (1080p)
+https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8
+
+#EXTINF:-1 tvg-id="CanalGov.br" tvg-name="Canal Gov" tvg-logo="https://i.imgur.com/XU9c2pW.png" tvg-country="BR" tvg-language="por" group-title="Notícias",Canal Gov Brasil (1080p)
+https://ebc-canalgov.akamaized.net/hls/live/2112448/ebc-canalgov/master.m3u8
+
+#EXTINF:-1 tvg-id="TVBrasil.br" tvg-name="TV Brasil" tvg-logo="https://i.imgur.com/oQ11v5k.png" tvg-country="BR" tvg-language="por" group-title="Geral",TV Brasil (1080p)
+https://ebc-tvbrasil.akamaized.net/hls/live/2112444/ebc-tvbrasil/master.m3u8
